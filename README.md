@@ -1,101 +1,78 @@
-# ScfInvoicing
+# SCF Invoicing — take-home
 
-<a alt="Nx logo" href="https://nx.dev" target="_blank" rel="noreferrer"><img src="https://raw.githubusercontent.com/nrwl/nx/master/images/nx-logo.png" width="45"></a>
+Invoice financing slice for a Supply Chain Finance platform (Nx + Angular 21, SignalStore, standalone components).
 
-✨ Your new, shiny [Nx workspace](https://nx.dev) is ready ✨.
+## Setup
 
-[Learn more about this workspace setup and its capabilities](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects) or run `npx nx graph` to visually explore what was created. Now, let's get you up to speed!
+```sh
+npm install
+```
 
-## Run tasks
-
-To run the dev server for your app, use:
+## Run
 
 ```sh
 npx nx serve demo
 ```
 
-To create a production bundle:
+Open `http://localhost:4200` — the demo app renders `InvoiceListFeatureComponent`.
+
+## Test
 
 ```sh
-npx nx build demo
+npx nx test domain
+npx nx test invoicing-data-access
+npx nx run-many -t test
 ```
 
-To see all available targets to run for a project, run:
+Key tests: financing eligibility rule, store transitions (load, filters, request financing), mock mutation error codes.
 
-```sh
-npx nx show project demo
+## Libraries
+
+```
+libs/
+  invoicing/
+    domain/         @scf-invoicing/domain
+    data-access/    @scf-invoicing/invoicing-data-access
+    ui/             @scf-invoicing/invoicing-ui
+    feature-list/   @scf-invoicing/invoicing-feature-list
+  auth/
+    data-access/    @scf-invoicing/auth-data-access
+apps/demo/          shell app
 ```
 
-These targets are either [inferred automatically](https://nx.dev/concepts/inferred-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) or defined in the `project.json` or `package.json` files.
+Layer roles are described in [ARCHITECTURE.md](./ARCHITECTURE.md).
 
-[More about running tasks in the docs &raquo;](https://nx.dev/features/run-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+## Module boundaries
 
-## Add new projects
+Each lib is tagged in `project.json`:
 
-While you could add new projects to your workspace manually, you might want to leverage [Nx plugins](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) and their [code generation](https://nx.dev/features/generate-code?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) feature.
+| Tag | Libraries |
+|-----|-----------|
+| `type:util` | `invoicing/domain` |
+| `type:data-access` | `invoicing/data-access`, `auth/data-access` |
+| `type:ui` | `invoicing/ui` |
+| `type:feature` | `invoicing/feature-list` |
 
-Use the plugin's generator to create new projects.
+**Intended dependency rules**:
 
-To generate a new application, use:
+- `type:ui` → `type:util` only (no store, no HTTP)
+- `type:data-access` → `type:util`
+- `type:feature` → `type:data-access`, `type:ui`, `type:util`
+- `type:util` → nothing
 
-```sh
-npx nx g @nx/angular:app demo
-```
+Tags are set in `project.json`, but **not enforced yet** — `eslint.config.mjs` still allows `* → *`, so e.g. `InvoiceRowComponent` importing `InvoiceStore` passes lint today. Tightening `depConstraints` to the rules above would make that an error.
 
-To generate a new library, use:
+Imports use the `@scf-invoicing/*` path aliases; public API is each lib's `src/index.ts`.
 
-```sh
-npx nx g @nx/angular:lib mylib
-```
+## State ownership
 
-You can use `npx nx list` to get a list of installed plugins. Then, run `npx nx list <plugin-name>` to learn about more specific capabilities of a particular plugin. Alternatively, [install Nx Console](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) to browse plugins and generators in your IDE.
+- **`AuthStore`** — current user and permissions. Cross-cutting; any feature can inject it.
+- **`InvoiceStore`** — invoice list, filters, `filteredInvoices`, financing request/error. Owned by invoicing; used by `InvoiceListFeatureComponent`.
 
-[Learn more about Nx plugins &raquo;](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) | [Browse the plugin registry &raquo;](https://nx.dev/plugin-registry?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the reasoning.
 
-## Set up CI!
+## Other docs
 
-### Step 1
-
-To connect to Nx Cloud, run the following command:
-
-```sh
-npx nx connect
-```
-
-Connecting to Nx Cloud ensures a [fast and scalable CI](https://nx.dev/ci/intro/why-nx-cloud?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects) pipeline. It includes features such as:
-
-- [Remote caching](https://nx.dev/ci/features/remote-cache?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task distribution across multiple machines](https://nx.dev/ci/features/distribute-task-execution?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Automated e2e test splitting](https://nx.dev/ci/features/split-e2e-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Task flakiness detection and rerunning](https://nx.dev/ci/features/flaky-tasks?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-### Step 2
-
-Use the following command to configure a CI workflow for your workspace:
-
-```sh
-npx nx g ci-workflow
-```
-
-[Learn more about Nx on CI](https://nx.dev/ci/intro/ci-with-nx#ready-get-started-with-your-provider?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Install Nx Console
-
-Nx Console is an editor extension that enriches your developer experience. It lets you run tasks, generate code, and improves code autocompletion in your IDE. It is available for VSCode and IntelliJ.
-
-[Install Nx Console &raquo;](https://nx.dev/getting-started/editor-setup?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-## Useful links
-
-Learn more:
-
-- [Learn more about this workspace setup](https://nx.dev/getting-started/tutorials/angular-monorepo-tutorial?utm_source=nx_project&amp;utm_medium=readme&amp;utm_campaign=nx_projects)
-- [Learn about Nx on CI](https://nx.dev/ci/intro/ci-with-nx?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [Releasing Packages with Nx release](https://nx.dev/features/manage-releases?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-- [What are Nx plugins?](https://nx.dev/concepts/nx-plugins?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
-
-And join the Nx community:
-- [Discord](https://go.nx.dev/community)
-- [Follow us on X](https://twitter.com/nxdevtools) or [LinkedIn](https://www.linkedin.com/company/nrwl)
-- [Our Youtube channel](https://www.youtube.com/@nxdevtools)
-- [Our blog](https://nx.dev/blog?utm_source=nx_project&utm_medium=readme&utm_campaign=nx_projects)
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — layer split, state, zoneless, payments sharing
+- [REVIEW.md](./REVIEW.md) — legacy component review + fixes
+- [SECURITY.md](./SECURITY.md) — token storage, XSS, CSP, permissions
