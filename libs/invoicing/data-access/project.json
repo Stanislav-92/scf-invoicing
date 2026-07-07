@@ -1,0 +1,21 @@
+{
+  "name": "invoicing-data-access",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/invoicing/data-access/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:invoicing", "type:data-access"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/invoicing/data-access/jest.config.cts",
+        "tsConfig": "libs/invoicing/data-access/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

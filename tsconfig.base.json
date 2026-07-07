@@ -13,7 +13,15 @@
     "lib": ["es2020", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
-    "paths": {}
+    "paths": {
+      "@scf-invoicing/domain": ["./libs/invoicing/domain/src/index.ts"],
+      "@scf-invoicing/auth-data-access": [
+        "./libs/auth/data-access/src/index.ts"
+      ],
+      "@scf-invoicing/invoicing-data-access": [
+        "./libs/invoicing/data-access/src/index.ts"
+      ]
+    }
   },
   "exclude": ["node_modules", "tmp"]
 }
