@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { NxWelcome } from './nx-welcome';
+import { InvoiceListFeatureComponent } from '@scf-invoicing/invoicing-feature-list';
 
 @Component({
-  imports: [NxWelcome, RouterModule],
+  imports: [InvoiceListFeatureComponent, RouterModule],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.scss',

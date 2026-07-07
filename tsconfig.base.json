@@ -20,6 +20,10 @@
       ],
       "@scf-invoicing/invoicing-data-access": [
         "./libs/invoicing/data-access/src/index.ts"
+      ],
+      "@scf-invoicing/invoicing-ui": ["./libs/invoicing/ui/src/index.ts"],
+      "@scf-invoicing/invoicing-feature-list": [
+        "./libs/invoicing/feature-list/src/index.ts"
       ]
     }
   },

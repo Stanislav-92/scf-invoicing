@@ -1,0 +1,13 @@
+<tr>
+  <td>{{ invoice().invoiceNumber }}</td>
+  <td>{{ invoice().supplierName }} / {{ invoice().buyerName }}</td>
+  <td>{{ invoice().amount / 100 | number: '1.2-2'}} {{ invoice().currency }}</td>
+  <td>{{ invoice().status }}</td>
+  <td>
+    @if (canRequestFinancing()) {
+      <button type="button" (click)="requestFinancing.emit(invoice().id)">
+        Request financing
+      </button>
+    }
+  </td>
+</tr>

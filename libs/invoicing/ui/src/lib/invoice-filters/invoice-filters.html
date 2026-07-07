@@ -1,0 +1,26 @@
+<div>
+  <label>
+    Status
+    <select
+      [value]="status() ?? ''"
+      (change)="onStatusChange($event)"
+    >
+      <option value="">All</option>
+      <option value="DRAFT">Draft</option>
+      <option value="APPROVED">Approved</option>
+      <option value="FINANCING_REQUESTED">Financing requested</option>
+      <option value="FINANCED">Financed</option>
+      <option value="PAID">Paid</option>
+      <option value="REJECTED">Rejected</option>
+    </select>
+  </label>
+  <label>
+    Search
+    <input
+      type="search"
+      [value]="search()"
+      (input)="onSearchChange($event)"
+      placeholder="Invoice number or buyer"
+    />
+  </label>
+</div>

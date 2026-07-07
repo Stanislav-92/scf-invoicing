@@ -1,0 +1,35 @@
+<lib-invoice-filters
+  [status]="invoiceStore.filters().status"
+  [search]="invoiceStore.filters().search"
+  (statusChange)="invoiceStore.setStatusFilter($event)"
+  (searchChange)="invoiceStore.setSearch($event)"
+/>
+
+@if (invoiceStore.loading()) {
+  <p>Loading...</p>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>Number</th>
+      <th>Supplier / Buyer</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (invoice of invoiceStore.filteredInvoices(); track invoice.id) {
+      <lib-invoice-row
+        [invoice]="invoice"
+        [canRequestFinancing]="canRequest(invoice)"
+        (requestFinancing)="onRequestFinancing($event)"
+      />
+    }
+  </tbody>
+</table>
+
+@if (invoiceStore.financingError(); as error) {
+  <p>{{ error.code }}: {{ error.message }}</p>
+}

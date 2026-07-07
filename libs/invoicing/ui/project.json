@@ -1,0 +1,21 @@
+{
+  "name": "invoicing-ui",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/invoicing/ui/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "tags": ["scope:invoicing", "type:ui"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/invoicing/ui/jest.config.cts",
+        "tsConfig": "libs/invoicing/ui/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}
